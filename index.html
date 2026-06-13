@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#1a1208">
+<title>ਆਸੀਸ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@400;600;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a84c;--gold-dark:#8a6f2e;
+  --ink:#1a1208;--parchment:#faf6ee;--parchment-dark:#f0e8d4;
+}
+body{font-family:'Noto Sans Gurmukhi',sans-serif;background:var(--ink);height:100dvh;display:flex;align-items:center;justify-content:center}
+#app{width:100%;max-width:480px;height:100dvh;background:var(--parchment);display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* HEADER */
+header{background:var(--ink);text-align:center;padding:14px 20px;flex-shrink:0}
+header .sub{font-size:10px;letter-spacing:3px;color:var(--gold-dark);margin-bottom:2px}
+header h1{font-size:28px;font-weight:700;color:var(--gold)}
+
+/* BALANCE */
+#bal-section{background:var(--ink);text-align:center;padding:6px 20px 18px;flex-shrink:0}
+#bal-label{font-size:10px;color:var(--gold-dark);letter-spacing:2px;margin-bottom:4px}
+#bal-num{font-size:clamp(40px,16vw,72px);font-weight:700;color:var(--gold);line-height:1;word-break:break-all}
+#bal-num.neg{color:#c97070}
+
+/* VIEWS */
+.view{display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0}
+.view.active{display:flex}
+
+/* HOME VIEW */
+.action-row{display:flex;gap:10px;padding:12px 16px;background:var(--parchment-dark);border-bottom:1px solid #ddd0b8;flex-shrink:0}
+.act-btn{flex:1;padding:14px 8px;border:none;border-radius:8px;font-family:'Noto Sans Gurmukhi',sans-serif;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.act-btn:active{opacity:0.75}
+#btn-mint{background:var(--ink);color:var(--gold);border:1px solid var(--gold-dark)}
+#btn-offer{background:var(--gold);color:var(--ink)}
+
+.input-area{display:flex;flex-direction:column;gap:6px;padding:10px 16px;background:var(--parchment);border-bottom:1px solid #ddd0b8;flex-shrink:0}
+#pending-label{font-size:11px;color:var(--gold-dark);letter-spacing:1px;text-align:center}
+.input-submit-row{display:flex;gap:8px}
+#amount-input{flex:1;border:1px solid var(--gold-dark);border-radius:6px;padding:12px 8px;font-family:'Noto Sans Gurmukhi',sans-serif;font-size:max(16px,1.3rem);font-weight:600;background:var(--parchment);color:var(--ink);text-align:center;outline:none;min-width:0}
+#amount-input:focus{border-color:var(--gold)}
+#btn-submit{flex:1;padding:12px 8px;border:none;border-radius:6px;background:var(--gold);color:var(--ink);font-family:'Noto Sans Gurmukhi',sans-serif;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:0}
+#btn-submit:active{opacity:0.75}
+#btn-ekonkar{flex:1;padding:12px 8px;border:1px solid var(--gold-dark);border-radius:6px;background:var(--ink);color:var(--gold);font-family:'Noto Sans Gurmukhi',sans-serif;font-size:26px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:0;line-height:1}
+#btn-ekonkar:active{opacity:0.75}
+
+.recent-hdr{font-size:10px;letter-spacing:2px;color:var(--gold-dark);text-transform:uppercase;padding:8px 16px 6px;border-bottom:1px solid #ede4d0;flex-shrink:0}
+#recent-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px}
+
+/* PASSBOOK VIEW */
+.pb-top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 8px;border-bottom:1px solid #ede4d0;flex-shrink:0}
+.pb-top-title{font-size:10px;letter-spacing:2px;color:var(--gold-dark);text-transform:uppercase}
+.pb-count{font-size:10px;color:#b0a080}
+#pb-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px}
+
+/* SHARED ENTRY STYLES */
+.empty-msg{text-align:center;padding:36px 20px;color:#b0a080;font-size:14px;line-height:2}
+.entry{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e8dccc}
+.entry:last-child{border-bottom:none}
+.e-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.e-dot.mint{background:var(--gold)}
+.e-dot.offer{background:var(--gold-dark);opacity:0.5}
+.e-info{flex:1}
+.e-type{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9a8060}
+.e-date{font-size:10px;color:#b0a080;margin-top:1px}
+.e-amt{font-size:19px;font-weight:700}
+.e-amt.mint{color:var(--gold-dark)}
+.e-amt.offer{color:#9a8060}
+
+/* ABOUT VIEW */
+.about-inner{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:28px 22px 40px}
+.about-moolmantar{
+  text-align:center;
+  font-size:22px;
+  line-height:2.2;
+  color:var(--gold);
+  padding:24px 16px;
+  margin-bottom:32px;
+  border-bottom:1px solid #ddd0b8;
+}
+.about-heading{font-size:24px;font-weight:700;color:var(--ink);text-align:center;margin-bottom:4px}
+.about-sub{font-size:13px;color:var(--gold-dark);text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px}
+.about-block{border-left:3px solid var(--gold-dark);padding:0 0 28px 18px;margin-bottom:4px}
+.about-q{font-size:13px;font-weight:700;letter-spacing:1px;color:var(--gold-dark);text-transform:uppercase;margin-bottom:10px}
+.about-block p{font-size:17px;line-height:1.9;color:#3a2e1a;margin-bottom:8px}
+.about-en{font-size:14px!important;color:#9a8060!important;font-style:italic;line-height:1.7!important}
+
+/* SAVE VIEW */
+.save-inner{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:flex;flex-direction:column;gap:12px}
+.save-title{font-size:12px;letter-spacing:2px;color:var(--gold-dark);text-transform:uppercase;margin-bottom:4px}
+.save-card{background:var(--parchment-dark);border:1px solid #ddd0b8;border-radius:8px;padding:14px}
+.save-card p{font-size:13px;color:#7a6840;line-height:1.6;margin-bottom:10px}
+.save-btn{width:100%;padding:13px;border:1px solid var(--gold-dark);border-radius:6px;background:var(--ink);color:var(--gold);font-family:'Noto Sans Gurmukhi',sans-serif;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation;letter-spacing:0.5px}
+.save-btn.danger{background:transparent;color:#9a4040;border-color:#9a4040;margin-top:8px}
+
+/* TAB BAR */
+nav{display:flex;background:var(--ink);border-top:1px solid #2a1e08;flex-shrink:0}
+.tab{flex:1;min-height:58px;border:none;background:transparent;color:var(--gold-dark);font-family:'Noto Sans Gurmukhi',sans-serif;font-size:11px;letter-spacing:0.5px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-top:2px solid transparent;transition:color 0.2s,border-color 0.2s}
+.tab.active{color:var(--gold);border-top-color:var(--gold)}
+.tab-icon{font-size:17px;line-height:1}
+
+/* ═══════════════════════════
+   FULL-PAGE OVERLAYS
+   Stack: inspiration → moolmantar → input → moolmantar → home
+═══════════════════════════ */
+.fpage{
+  position:absolute;inset:0;z-index:50;
+  display:none;flex-direction:column;
+  background:var(--ink);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.fpage.show{display:flex}
+
+/* Inspiration page */
+.fp-inspire{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 28px;text-align:center;
+  gap:24px;
+}
+.fp-inspire .fp-icon{font-size:52px;color:var(--gold);opacity:0.8}
+.fp-inspire .fp-title{font-size:20px;font-weight:700;color:var(--gold);line-height:1.5;letter-spacing:0.5px}
+.fp-inspire .fp-body{font-size:16px;color:#c8b880;line-height:1.9}
+.fp-inspire .fp-en{font-size:13px;color:var(--gold-dark);font-style:italic;line-height:1.7;margin-top:-8px}
+
+/* Mool mantar page */
+.fp-mool{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 28px;text-align:center;gap:20px;
+}
+.fp-mool .mm-text{
+  font-size:20px;line-height:2.4;
+  color:var(--gold);text-align:center;
+}
+
+/* Amount input page */
+.fp-input{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 28px;text-align:center;gap:20px;
+}
+.fp-input .fp-prompt{font-size:17px;color:var(--gold);line-height:1.7}
+.fp-input .fp-inp{
+  width:100%;max-width:260px;
+  border:1px solid var(--gold-dark);border-radius:8px;
+  padding:16px;font-family:'Noto Sans Gurmukhi',sans-serif;
+  font-size:32px;font-weight:700;
+  background:rgba(255,255,255,0.05);
+  color:var(--gold);text-align:center;outline:none;
+}
+.fp-input .fp-inp::placeholder{color:var(--gold-dark);opacity:0.5}
+
+/* After-mint/offer mool mantar page */
+.fp-after{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 28px;text-align:center;gap:20px;
+}
+.fp-after .mm-text{font-size:20px;line-height:2.4;color:var(--gold)}
+
+/* Shared continue / action button */
+.fp-btn{
+  width:100%;max-width:320px;
+  padding:16px;border:1px solid var(--gold-dark);border-radius:8px;
+  background:transparent;color:var(--gold);
+  font-family:'Noto Sans Gurmukhi',sans-serif;
+  font-size:16px;font-weight:600;letter-spacing:1px;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  flex-shrink:0;
+}
+.fp-btn.gold{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.fp-btn:active{opacity:0.8}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="sub">ਅਧਿਆਤਮਿਕ ਖਾਤਾ</div>
+    <h1>ਆਸੀਸ</h1>
+  </header>
+
+  <div id="bal-section">
+    <div id="bal-label">ਮੌਜੂਦਾ ਬਕਾਇਆ</div>
+    <div id="bal-num">0</div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div class="view active" id="view-home">
+    <div class="action-row">
+      <button class="act-btn" id="btn-mint">✦ ਮਿੰਟ · Mint</button>
+      <button class="act-btn" id="btn-offer">✧ ਅਰਦਾਸ · Offer</button>
+    </div>
+    <div class="input-area">
+      <div id="pending-label">ਮਿੰਟ ਜਾਂ ਅਰਦਾਸ ਦਬਾਓ · Press Mint or Offer above</div>
+      <div class="input-submit-row" style="justify-content:center">
+        <button id="btn-ekonkar" style="flex:0 0 auto;padding:14px 48px;font-size:32px">ੴ</button>
+      </div>
+    </div>
+    <div class="recent-hdr">ਤਾਜ਼ੇ ਦਾਖਲੇ · Recent</div>
+    <div id="recent-list">
+      <div class="empty-msg" id="recent-empty">ੴ<br>ਹਾਲੇ ਕੋਈ ਲਿਖਤ ਨਹੀਂ।</div>
+    </div>
+  </div>
+
+  <!-- PASSBOOK VIEW -->
+  <div class="view" id="view-pb">
+    <div class="pb-top">
+      <span class="pb-top-title">ਪਾਸਬੁੱਕ · Passbook</span>
+      <span class="pb-count" id="pb-count"></span>
+    </div>
+    <div id="pb-list">
+      <div class="empty-msg" id="pb-empty">ੴ<br>ਹਾਲੇ ਕੋਈ ਲਿਖਤ ਨਹੀਂ।</div>
+    </div>
+  </div>
+
+  <!-- ABOUT VIEW -->
+  <div class="view" id="view-about">
+    <div class="about-inner">
+
+      <div class="about-moolmantar">
+        ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ<br>
+        ਨਿਰਭਉ ਨਿਰਵੈਰੁ<br>
+        ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ<br>
+        ਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+      </div>
+
+      <h2 class="about-heading">ਆਸੀਸ ਕੀ ਹੈ?</h2>
+      <p class="about-sub">What is Aasis?</p>
+
+      <div class="about-block">
+        <div class="about-q">ਵਿਚਾਰ</div>
+        <p>ਇਹ ਕੋਈ ਬੈਂਕ ਨਹੀਂ। ਇਹ ਕੋਈ ਇਨਾਮ ਪ੍ਰਣਾਲੀ ਨਹੀਂ। ਇਹ ਇੱਕ ਸ਼ੀਸ਼ਾ ਹੈ।</p>
+        <p class="about-en">This is not a bank. Not a reward system. It is a mirror.</p>
+      </div>
+
+      <div class="about-block">
+        <div class="about-q">ਮਿੰਟ — ਜਦੋਂ ਤੁਸੀਂ ਦਿੰਦੇ ਹੋ</div>
+        <p>ਜਦੋਂ ਤੁਸੀਂ ਸੇਵਾ ਕਰਦੇ ਹੋ, ਮਾਫ਼ ਕਰਦੇ ਹੋ, ਅਰਦਾਸ ਕਰਦੇ ਹੋ, ਜਾਂ ਹਰ ਜੀਵ ਵਿੱਚ ਏਕ ਓਅੰਕਾਰ ਦੇਖਦੇ ਹੋ — ਤਾਂ ਮਿੰਟ ਕਰੋ।</p>
+        <p class="about-en">When you serve, forgive, pray, or see Ek Onkar in all — Mint.</p>
+      </div>
+
+      <div class="about-block">
+        <div class="about-q">ਅਰਦਾਸ — ਜਦੋਂ ਤੁਸੀਂ ਪਾਉਂਦੇ ਹੋ</div>
+        <p>ਜਦੋਂ ਤੁਸੀਂ ਅਸਾਧਾਰਣ ਰੂਪ ਵਿੱਚ ਬਖਸ਼ੇ ਜਾਂਦੇ ਹੋ, ਪਿਆਰੇ ਜਾਂਦੇ ਹੋ, ਜਾਂ ਰੱਬ ਦੀ ਰਹਿਮਤ ਮਹਿਸੂਸ ਕਰਦੇ ਹੋ — ਤਾਂ ਅਰਦਾਸ ਕਰੋ।</p>
+        <p class="about-en">When you receive extraordinary grace, love, or favour — Offer. Return the tokens.</p>
+      </div>
+
+      <div class="about-block">
+        <div class="about-q">ਰਿਣਾਤਮਕ ਬਕਾਇਆ</div>
+        <p>ਬਕਾਇਆ ਰਿਣਾਤਮਕ ਵੀ ਹੋ ਸਕਦਾ ਹੈ। ਇਹ ਸ਼ਰਮ ਨਹੀਂ — ਇਹ ਜਾਗਰੂਕਤਾ ਹੈ। ਏਕੰਕਾਰੁ ਪ੍ਰਭੂ ਦੀ ਅਰਾਧਨਾ ਨਾਲ ਇਹ ਫਿਰ ਧਨਾਤਮਕ ਹੋ ਜਾਵੇਗਾ।</p>
+        <p class="about-en">A negative balance is not failure — it is awareness. Through devotion to Ek Onkar Prabhu, it shall become positive again.</p>
+      </div>
+
+      <div class="about-block">
+        <div class="about-q">ਇਕਾਂਤ ਖਾਤਾ</div>
+        <p>ਕੋਈ ਭੇਜਦਾ ਨਹੀਂ, ਕੋਈ ਪ੍ਰਾਪਤ ਕਰਦਾ ਨਹੀਂ। ਸਿਰਫ਼ ਤੁਸੀਂ ਅਤੇ ਅਕਾਲ ਪੁਰਖ।</p>
+        <p class="about-en">No one sends. No one receives. Only you and Akal Purakh.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SAVE VIEW -->
+  <div class="view" id="view-save">
+    <div class="save-inner">
+      <div class="save-title">ਸੁਰੱਖਿਅਤ · Save</div>
+      <div class="save-card">
+        <p>ਖਾਤਾ JSON ਫ਼ਾਈਲ ਵਜੋਂ ਡਾਊਨਲੋਡ ਕਰੋ।<br><span style="opacity:0.7;font-size:11px">Export ledger as JSON file.</span></p>
+        <button class="save-btn" id="btn-export">⬇ ਨਿਰਯਾਤ · Export</button>
+      </div>
+      <div class="save-card">
+        <p>ਪਹਿਲਾਂ ਸੁਰੱਖਿਅਤ ਫ਼ਾਈਲ ਵਾਪਸ ਲਿਆਓ।<br><span style="opacity:0.7;font-size:11px">Restore from backup file.</span></p>
+        <input type="file" id="file-in" accept=".json" style="display:none"/>
+        <button class="save-btn" id="btn-import">⬆ ਬਹਾਲ · Restore</button>
+      </div>
+      <div class="save-card">
+        <p style="font-size:11px;color:#9a6040">ਸਭ ਕੁਝ ਮਿਟਾਓ — ਤਾਜ਼ੇ ਸਿਰੇ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ।</p>
+        <button class="save-btn danger" id="btn-clear">✕ ਸਭ ਮਿਟਾਓ · Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <nav>
+    <button class="tab active" id="tab-home"><span class="tab-icon">🏠</span>ਘਰ</button>
+    <button class="tab" id="tab-pb"><span class="tab-icon">📖</span>ਪਾਸਬੁੱਕ</button>
+    <button class="tab" id="tab-about"><span class="tab-icon">ੴ</span>ਬਾਰੇ</button>
+    <button class="tab" id="tab-save"><span class="tab-icon">↓</span>ਸੇਵ</button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════
+       FULL-PAGE FLOW OVERLAYS
+       Step 1: Inspiration
+       Step 2: Mool Mantar (before)
+       Step 3: Amount input
+       Step 4: Mool Mantar (after) + Home
+  ═══════════════════════════════════════ -->
+
+  <!-- EK ONKAR SHABAD PAGE -->
+  <div class="fpage" id="fp-ekonkar">
+    <div class="fp-mool" style="gap:32px">
+      <div style="font-size:64px;color:var(--gold);opacity:0.85">ੴ</div>
+      <div class="mm-text" style="font-size:22px;line-height:2.6">
+        ਏਕੈ ਏਕੈ ਏਕ ਤੂਹੀ ॥<br>
+        ਏਕੈ ਏਕੈ ਤੂ ਰਾਇਆ ॥<br>
+        ਤਉ ਕਿਰਪਾ ਤੇ ਸੁਖੁ ਪਾਇਆ ॥
+      </div>
+      <button class="fp-btn" id="fp-ekonkar-back">← ਵਾਪਸ · Back</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: MINT INSPIRATION -->
+  <div class="fpage" id="fp-mint-inspire">
+    <div class="fp-inspire">
+      <div class="fp-icon">✦</div>
+      <div class="fp-title">ਆਤਮਾ ਜਦੋਂ ਸੇਵਾ ਭਾਵ ਵਿੱਚ ਹੁੰਦੀ ਹੈ।</div>
+      <div class="fp-body">
+        ਜਦੋਂ ਆਤਮਾ ਹਰ ਜੀਵ ਵਿੱਚ ਏਕ ਓਅੰਕਾਰ ਦੇਖਦੀ ਹੈ,
+        ਨਫ਼ਰਤ ਅਤੇ ਵੈਰ ਨੂੰ ਜਿੱਤਦੀ ਹੈ,
+        ਸੇਵਾ ਕਰਦੀ ਹੈ, ਮਾਫ਼ ਕਰਦੀ ਹੈ
+        ਅਤੇ ਵੈਰ ਛੱਡਦੀ ਹੈ —
+        ਤਦ ਆਸੀਸਾਂ ਬਣਦੀਆਂ ਹਨ।
+      </div>
+      <div class="fp-en">
+        Credits build when the Atma sees Ek Onkar in all,
+        overcomes hatred and despise,
+        renders Sewa, forgives and forsakes hatred.
+      </div>
+      <button class="fp-btn" id="fp-mint-inspire-cont">ਜਾਰੀ ਰੱਖੋ · Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: MOOL MANTAR (before mint) -->
+  <div class="fpage" id="fp-mint-mool1">
+    <div class="fp-mool">
+      <div class="mm-text">
+        ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ<br>
+        ਨਿਰਭਉ ਨਿਰਵੈਰੁ<br>
+        ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ<br>
+        ਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+      </div>
+      <button class="fp-btn" id="fp-mint-mool1-cont">ਜਾਰੀ ਰੱਖੋ · Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: MINT AMOUNT INPUT -->
+  <div class="fpage" id="fp-mint-input">
+    <div class="fp-input">
+      <div class="fp-icon" style="font-size:40px;color:var(--gold)">✦</div>
+      <div class="fp-prompt">ਕਿੰਨੀਆਂ ਆਸੀਸਾਂ ਮਿੰਟ ਕਰਨੀਆਂ ਹਨ?<br><span style="font-size:13px;color:var(--gold-dark)">How many Aasis to mint?</span></div>
+      <input class="fp-inp" type="number" id="fp-mint-amt" placeholder="0" min="1" inputmode="numeric" autocomplete="off"/>
+      <button class="fp-btn gold" id="fp-mint-confirm">✓ ਠੀਕ ਹੈ · Confirm</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: MOOL MANTAR (after mint) + HOME -->
+  <div class="fpage" id="fp-mint-mool2">
+    <div class="fp-after">
+      <div class="mm-text">
+        ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ<br>
+        ਨਿਰਭਉ ਨਿਰਵੈਰੁ<br>
+        ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ<br>
+        ਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+      </div>
+      <button class="fp-btn gold" id="fp-mint-home">🏠 ਘਰ · Home</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: OFFER INSPIRATION -->
+  <div class="fpage" id="fp-offer-inspire">
+    <div class="fp-inspire">
+      <div class="fp-icon">✧</div>
+      <div class="fp-title">ਜਦੋਂ ਆਤਮਾ ਸ਼ੁਕਰਾਨੇ ਵਿੱਚ ਹੋਵੇ</div>
+      <div class="fp-body">
+        ਜਦੋਂ ਆਪਣੇ ਵਿੱਚ ਸਾਰੇ ਏਕੰਕਾਰੁ ਪ੍ਰਭੂ ਨੂੰ ਦੇਖਦੇ ਹਨ।
+        ਆਪਣੀ ਸੇਵਾ ਹੁੰਦੀ ਹੈ ਅਤੇ ਆਪਣੇ ਗੁਨਾਹ ਮਾਫ਼ ਕੀਤੇ ਜਾਂਦੇ ਹਨ,
+        ਤਾਂ ਆਪਾਂ ਭੇਟਾ ਅਰਪਿਤ ਕਰਨੀ ਹੈ।
+      </div>
+      <div class="fp-en">
+        We offer credits to Ek Onkar Prabhu when we feel
+        loved, forgiven, honoured and favoured
+        by His extraordinary grace.
+      </div>
+      <button class="fp-btn" id="fp-offer-inspire-cont">ਜਾਰੀ ਰੱਖੋ · Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: MOOL MANTAR (before offer) -->
+  <div class="fpage" id="fp-offer-mool1">
+    <div class="fp-mool">
+      <div class="mm-text">
+        ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ<br>
+        ਨਿਰਭਉ ਨਿਰਵੈਰੁ<br>
+        ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ<br>
+        ਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+      </div>
+      <button class="fp-btn" id="fp-offer-mool1-cont">ਜਾਰੀ ਰੱਖੋ · Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: OFFER AMOUNT INPUT -->
+  <div class="fpage" id="fp-offer-input">
+    <div class="fp-input">
+      <div class="fp-icon" style="font-size:40px;color:var(--gold)">✧</div>
+      <div class="fp-prompt">ਕਿੰਨੀਆਂ ਆਸੀਸਾਂ ਅਰਦਾਸ ਕਰਨੀਆਂ ਹਨ?<br><span style="font-size:13px;color:var(--gold-dark)">How many Aasis to offer?</span></div>
+      <input class="fp-inp" type="number" id="fp-offer-amt" placeholder="0" min="1" inputmode="numeric" autocomplete="off"/>
+      <button class="fp-btn gold" id="fp-offer-confirm">✓ ਠੀਕ ਹੈ · Confirm</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: MOOL MANTAR (after offer) + HOME -->
+  <div class="fpage" id="fp-offer-mool2">
+    <div class="fp-after">
+      <div class="mm-text">
+        ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ<br>
+        ਨਿਰਭਉ ਨਿਰਵੈਰੁ<br>
+        ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ<br>
+        ਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+      </div>
+      <button class="fp-btn gold" id="fp-offer-home">🏠 ਘਰ · Home</button>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- MOOL MANTAR AUDIO — file lives in same GitHub repo folder -->
+<audio id="moolAudio" preload="auto">
+  <source src="Moolmantra.m4a" type="audio/mp4">
+</audio>
+
+<script>
+const KEY = 'aasis_v1';
+let wallet = { balance: 0, entries: [] };
+
+// ── INIT ──
+(function init() {
+  const saved = localStorage.getItem(KEY);
+  if (saved) { try { wallet = JSON.parse(saved); } catch(e) {} }
+  updateBalance();
+  renderRecent();
+  renderPassbook();
+})();
+
+function persist() { localStorage.setItem(KEY, JSON.stringify(wallet)); }
+
+// ── BALANCE ──
+function updateBalance() {
+  const el = document.getElementById('bal-num');
+  el.textContent = wallet.balance;
+  el.classList.toggle('neg', wallet.balance < 0);
+}
+
+// ── BUILD ENTRY ROW ──
+function makeRow(e) {
+  const row = document.createElement('div'); row.className = 'entry';
+  const dot = document.createElement('div'); dot.className = 'e-dot ' + e.type;
+  const info = document.createElement('div'); info.className = 'e-info';
+  info.innerHTML =
+    '<div class="e-type">' + (e.type === 'mint' ? 'ਮਿੰਟ · MINT' : 'ਅਰਦਾਸ · OFFER') + '</div>' +
+    '<div class="e-date">' + e.date + '</div>';
+  const amt = document.createElement('div');
+  amt.className = 'e-amt ' + e.type;
+  amt.textContent = (e.type === 'mint' ? '+' : '−') + e.amount;
+  row.appendChild(dot); row.appendChild(info); row.appendChild(amt);
+  return row;
+}
+
+// ── RENDER RECENT (last 5) ──
+function renderRecent() {
+  const list = document.getElementById('recent-list');
+  const empty = document.getElementById('recent-empty');
+  list.querySelectorAll('.entry').forEach(e => e.remove());
+  if (!wallet.entries.length) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  [...wallet.entries].reverse().slice(0, 5).forEach(e => list.appendChild(makeRow(e)));
+}
+
+// ── RENDER PASSBOOK (up to 100) ──
+function renderPassbook() {
+  const list = document.getElementById('pb-list');
+  const empty = document.getElementById('pb-empty');
+  const count = document.getElementById('pb-count');
+  list.querySelectorAll('.entry').forEach(e => e.remove());
+  const total = wallet.entries.length;
+  if (!total) { empty.style.display = 'block'; count.textContent = ''; return; }
+  empty.style.display = 'none';
+  const shown = Math.min(total, 100);
+  count.textContent = shown + (total > 100 ? '/100' : '') + ' ਦਾਖਲੇ';
+  [...wallet.entries].reverse().slice(0, 100).forEach(e => list.appendChild(makeRow(e)));
+}
+
+// ── COMMIT TRANSACTION ──
+function commit(type, val) {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('pa-IN', { day:'numeric', month:'short', year:'numeric' });
+  if (type === 'mint') wallet.balance += val;
+  else wallet.balance -= val;
+  wallet.entries.push({ type, amount: val, date: dateStr, ts: now.toISOString() });
+  persist(); updateBalance(); renderRecent(); renderPassbook();
+}
+
+// ── FULL PAGE FLOW ──
+function hidePagesGoHome() {
+  showPage(null);
+  showTab('home');
+}
+
+// MINT FLOW
+document.getElementById('btn-mint').addEventListener('click', () => {
+  document.getElementById('fp-mint-amt').value = '';
+  showPage('fp-mint-inspire');
+});
+document.getElementById('fp-mint-inspire-cont').addEventListener('click', () => showPage('fp-mint-mool1'));
+document.getElementById('fp-mint-mool1-cont').addEventListener('click', () => {
+  showPage('fp-mint-input');
+  setTimeout(() => document.getElementById('fp-mint-amt').focus(), 200);
+});
+document.getElementById('fp-mint-confirm').addEventListener('click', () => {
+  const val = parseInt(document.getElementById('fp-mint-amt').value.trim(), 10);
+  if (!val || val < 1) { alert('ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਗਿਣਤੀ ਦਾਖਲ ਕਰੋ।'); return; }
+  commit('mint', val);
+  showPage('fp-mint-mool2');
+});
+document.getElementById('fp-mint-home').addEventListener('click', hidePagesGoHome);
+document.getElementById('fp-mint-amt').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('fp-mint-confirm').click();
+});
+
+// OFFER FLOW
+document.getElementById('btn-offer').addEventListener('click', () => {
+  document.getElementById('fp-offer-amt').value = '';
+  showPage('fp-offer-inspire');
+});
+document.getElementById('fp-offer-inspire-cont').addEventListener('click', () => showPage('fp-offer-mool1'));
+document.getElementById('fp-offer-mool1-cont').addEventListener('click', () => {
+  showPage('fp-offer-input');
+  setTimeout(() => document.getElementById('fp-offer-amt').focus(), 200);
+});
+document.getElementById('fp-offer-confirm').addEventListener('click', () => {
+  const val = parseInt(document.getElementById('fp-offer-amt').value.trim(), 10);
+  if (!val || val < 1) { alert('ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਗਿਣਤੀ ਦਾਖਲ ਕਰੋ।'); return; }
+  commit('offer', val);
+  showPage('fp-offer-mool2');
+});
+document.getElementById('fp-offer-home').addEventListener('click', hidePagesGoHome);
+document.getElementById('fp-offer-amt').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('fp-offer-confirm').click();
+});
+
+document.getElementById('btn-ekonkar').addEventListener('click', () => showPage('fp-ekonkar'));
+document.getElementById('fp-ekonkar-back').addEventListener('click', () => showPage(null));
+
+// ── TABS ──
+const TABS = ['home','pb','about','save'];
+function showTab(name) {
+  TABS.forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('active', t === name);
+    document.getElementById('tab-'  + t).classList.toggle('active', t === name);
+  });
+}
+TABS.forEach(t => {
+  document.getElementById('tab-' + t).addEventListener('click', () => showTab(t));
+});
+
+// ── EXPORT ──
+document.getElementById('btn-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(wallet, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'aasis-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(url);
+});
+
+// ── IMPORT ──
+document.getElementById('btn-import').addEventListener('click', () => document.getElementById('file-in').click());
+document.getElementById('file-in').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.entries) || typeof data.balance !== 'number') throw new Error();
+      wallet = data; persist(); updateBalance(); renderRecent(); renderPassbook();
+      alert('ਖਾਤਾ ਬਹਾਲ ਹੋ ਗਿਆ ✓');
+    } catch(err) { alert('ਫ਼ਾਈਲ ਸਹੀ ਨਹੀਂ। Invalid backup file.'); }
+  };
+  reader.readAsText(file); e.target.value = '';
+});
+
+// ── CLICK SOUND ──
+const _AC = window.AudioContext || window.webkitAudioContext;
+let _ac = null;
+function tick() {
+  try {
+    if (!_AC) return;
+    if (!_ac) _ac = new _AC();
+    if (_ac.state === 'suspended') _ac.resume();
+    const o = _ac.createOscillator(), g = _ac.createGain();
+    o.connect(g); g.connect(_ac.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880, _ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(440, _ac.currentTime + 0.06);
+    g.gain.setValueAtTime(0.12, _ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, _ac.currentTime + 0.09);
+    o.start(_ac.currentTime); o.stop(_ac.currentTime + 0.1);
+  } catch(e) {}
+}
+
+// ── ATTACH TICK TO ALL BUTTONS ──
+document.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', tick);
+});
+
+// ── MOOL MANTAR AUDIO ──
+const moolAudio = document.getElementById('moolAudio');
+
+function playMool() {
+  try {
+    moolAudio.load();
+    moolAudio.currentTime = 0;
+    const p = moolAudio.play();
+    if (p) p.catch(() => {}); // silently handle if blocked
+  } catch(e) {}
+}
+
+function stopMool() {
+  try { moolAudio.pause(); moolAudio.currentTime = 0; } catch(e) {}
+}
+
+// Pages that should play audio
+const MOOL_PAGES = ['fp-mint-mool1','fp-mint-mool2','fp-offer-mool1','fp-offer-mool2'];
+
+// Override showPage to handle audio
+const _showPageOrig = showPage;
+function showPage(id) {
+  // Stop audio when leaving a mool page
+  stopMool();
+  // Show the page
+  document.querySelectorAll('.fpage').forEach(p => p.classList.remove('show'));
+  if (id) {
+    document.getElementById(id).classList.add('show');
+    // Play audio if this is a mool mantar page
+    if (MOOL_PAGES.includes(id)) {
+      playMool();
+    }
+  }
+}
+
+// ── CLEAR ──
+document.getElementById('btn-clear').addEventListener('click', () => {
+  if (!confirm('ਕੀ ਤੁਸੀਂ ਸਭ ਕੁਝ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?\nThis cannot be undone.')) return;
+  wallet = { balance:0, entries:[] };
+  persist(); updateBalance(); renderRecent(); renderPassbook();
+});
+</script>
+</body>
+</html>
