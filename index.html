@@ -429,6 +429,22 @@ nav{display:flex;background:var(--ink);border-top:1px solid #2a1e08;flex-shrink:
     </div>
   </div>
 
+  <!-- DHARAM RAI — Clear All blessing page -->
+  <div class="fpage" id="fp-dharam-rai">
+    <div class="fp-mool" style="gap:36px;padding:48px 32px">
+      <div style="font-size:48px;color:var(--gold);opacity:0.7">ੴ</div>
+      <div class="mm-text" style="font-size:19px;line-height:2.6;color:var(--gold)">
+        ਧਰਮ ਰਾਇ ਅਬ ਕਹਾ ਕਰੈਗੋ<br>
+        ਜਉ ਫਾਟਿਓ ਸਗਲੋ ਲੇਖਾ ॥
+      </div>
+      <div style="font-size:13px;color:var(--gold-dark);font-style:italic;line-height:1.9;text-align:center">
+        What can the Righteous Judge do now —<br>
+        when the entire account has been torn away?
+      </div>
+      <button class="fp-btn gold" id="fp-dharam-rai-cont">ੴ ਜਾਰੀ ਰੱਖੋ · Continue</button>
+    </div>
+  </div>
+
 </div><!-- #app -->
 
 <!-- MOOL MANTAR AUDIO — file lives in same GitHub repo folder -->
@@ -439,6 +455,11 @@ nav{display:flex;background:var(--ink);border-top:1px solid #2a1e08;flex-shrink:
 <!-- SHABAD AUDIO — Ek Onkar page -->
 <audio id="shabadAudio" preload="auto">
   <source src="Aekae Aekae Aek tu hi.m4a" type="audio/mp4">
+</audio>
+
+<!-- DHARAM RAI AUDIO — Clear All blessing page -->
+<audio id="dharamAudio" preload="auto">
+  <source src="Dharam Rai.m4a" type="audio/mp4">
 </audio>
 
 <script>
@@ -574,9 +595,11 @@ document.getElementById('fp-ekonkar-back').addEventListener('click', () => {
 // ── TABS ──
 const TABS = ['home','pb','about','save'];
 function showTab(name) {
-  // Stop shabad if playing when tab switches
+  // Stop shabad and dharam audio if playing when tab switches
   const sa = document.getElementById('shabadAudio');
   try { sa.pause(); sa.currentTime = 0; } catch(e) {}
+  const da = document.getElementById('dharamAudio');
+  try { da.pause(); da.currentTime = 0; } catch(e) {}
   TABS.forEach(t => {
     document.getElementById('view-' + t).classList.toggle('active', t === name);
     document.getElementById('tab-'  + t).classList.toggle('active', t === name);
@@ -672,9 +695,22 @@ function showPage(id) {
 
 // ── CLEAR ──
 document.getElementById('btn-clear').addEventListener('click', () => {
-  if (!confirm('ਕੀ ਤੁਸੀਂ ਸਭ ਕੁਝ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?\nThis cannot be undone.')) return;
+  // Show the blessing page and play audio — no confirm dialog
+  showPage('fp-dharam-rai');
+  const a = document.getElementById('dharamAudio');
+  try { a.load(); a.currentTime = 0; const p = a.play(); if (p) p.catch(()=>{}); } catch(e) {}
+});
+
+document.getElementById('fp-dharam-rai-cont').addEventListener('click', () => {
+  // Stop audio
+  const a = document.getElementById('dharamAudio');
+  try { a.pause(); a.currentTime = 0; } catch(e) {}
+  // Now actually clear
   wallet = { balance:0, entries:[] };
   persist(); updateBalance(); renderRecent(); renderPassbook();
+  // Return home
+  showPage(null);
+  showTab('home');
 });
 // ── SERVICE WORKER REGISTRATION ──
 if ('serviceWorker' in navigator) {

@@ -1,9 +1,10 @@
 // ਆਸੀਸ Service Worker
-const CACHE = 'aasis-v1';
+const CACHE = 'aasis-v2';
 const FILES = [
   './index.html',
   './Moolmantra.m4a',
   './Aekae Aekae Aek tu hi.m4a',
+  './Dharam Rai.m4a',
   './icon-192.png',
   './icon-512.png'
 ];
