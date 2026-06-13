@@ -436,6 +436,11 @@ nav{display:flex;background:var(--ink);border-top:1px solid #2a1e08;flex-shrink:
   <source src="Moolmantra.m4a" type="audio/mp4">
 </audio>
 
+<!-- SHABAD AUDIO — Ek Onkar page -->
+<audio id="shabadAudio" preload="auto">
+  <source src="Aekae Aekae Aek tu hi.m4a" type="audio/mp4">
+</audio>
+
 <script>
 const KEY = 'aasis_v1';
 let wallet = { balance: 0, entries: [] };
@@ -555,12 +560,23 @@ document.getElementById('fp-offer-amt').addEventListener('keydown', e => {
   if (e.key === 'Enter') document.getElementById('fp-offer-confirm').click();
 });
 
-document.getElementById('btn-ekonkar').addEventListener('click', () => showPage('fp-ekonkar'));
-document.getElementById('fp-ekonkar-back').addEventListener('click', () => showPage(null));
+document.getElementById('btn-ekonkar').addEventListener('click', () => {
+  showPage('fp-ekonkar');
+  const a = document.getElementById('shabadAudio');
+  try { a.load(); a.currentTime = 0; const p = a.play(); if (p) p.catch(()=>{}); } catch(e) {}
+});
+document.getElementById('fp-ekonkar-back').addEventListener('click', () => {
+  showPage(null);
+  const a = document.getElementById('shabadAudio');
+  try { a.pause(); a.currentTime = 0; } catch(e) {}
+});
 
 // ── TABS ──
 const TABS = ['home','pb','about','save'];
 function showTab(name) {
+  // Stop shabad if playing when tab switches
+  const sa = document.getElementById('shabadAudio');
+  try { sa.pause(); sa.currentTime = 0; } catch(e) {}
   TABS.forEach(t => {
     document.getElementById('view-' + t).classList.toggle('active', t === name);
     document.getElementById('tab-'  + t).classList.toggle('active', t === name);

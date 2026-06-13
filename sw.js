@@ -3,6 +3,7 @@ const CACHE = 'aasis-v1';
 const FILES = [
   './index.html',
   './Moolmantra.m4a',
+  './Aekae Aekae Aek tu hi.m4a',
   './icon-192.png',
   './icon-512.png'
 ];
